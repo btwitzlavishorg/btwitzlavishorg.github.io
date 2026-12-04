@@ -1646,52 +1646,6 @@
       transform: translate(2px, -2px);
     }
 
-    /* Project screenshot placeholders */
-    .project-media {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      margin-bottom: 1.1rem;
-      border-radius: 10px;
-      border: 1px dashed rgba(56, 189, 248, 0.35);
-      background:
-        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.1), transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.08), transparent 50%),
-        rgba(255, 255, 255, 0.015);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      overflow: hidden;
-    }
-
-    .project-media::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
-      transform: translateX(-100%);
-      animation: mediaShine 6s ease-in-out infinite;
-    }
-
-    .project-media .project-media-icon {
-      position: relative;
-      z-index: 1;
-      font-size: 1.3rem;
-      color: var(--accent);
-      line-height: 1;
-    }
-
-    .project-media span {
-      position: relative;
-      z-index: 1;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
     @media (max-width: 1000px) and (min-width: 861px) {
       .nav-links {
         gap: 1rem;
@@ -1947,12 +1901,6 @@
         <div class="projects-grid">
           <!-- Project 1 -->
           <article class="card project-card reveal">
-            <!-- Replace this placeholder with your project screenshot, e.g.
-                 <img src="images/mcp-server.png" alt="Smart Research Assistant MCP Server screenshot"> -->
-            <div class="project-media" aria-hidden="true">
-              <span class="project-media-icon">▣</span>
-              <span>Project screenshot</span>
-            </div>
             <div>
               <div class="project-top">
                 <div>
@@ -1980,12 +1928,6 @@
 
           <!-- Project 2 -->
           <article class="card project-card reveal">
-            <!-- Replace this placeholder with your project screenshot, e.g.
-                 <img src="images/rag-reader.png" alt="RAG PDF Intelligence Reader screenshot"> -->
-            <div class="project-media" aria-hidden="true">
-              <span class="project-media-icon">▣</span>
-              <span>Project screenshot</span>
-            </div>
             <div>
               <div class="project-top">
                 <div>
@@ -2014,12 +1956,6 @@
 
           <!-- Project 3 -->
           <article class="card project-card reveal">
-            <!-- Replace this placeholder with your project screenshot, e.g.
-                 <img src="images/payroll-system.png" alt="Employee Payroll System screenshot"> -->
-            <div class="project-media" aria-hidden="true">
-              <span class="project-media-icon">▣</span>
-              <span>Project screenshot</span>
-            </div>
             <div>
               <div class="project-top">
                 <div>
@@ -2045,12 +1981,6 @@
 
           <!-- Project 4 -->
           <article class="card project-card reveal">
-            <!-- Replace this placeholder with your project screenshot, e.g.
-                 <img src="images/rangoli.png" alt="Rangoli Design Generator screenshot"> -->
-            <div class="project-media" aria-hidden="true">
-              <span class="project-media-icon">▣</span>
-              <span>Project screenshot</span>
-            </div>
             <div>
               <div class="project-top">
                 <div>
@@ -2258,26 +2188,6 @@
               <p class="creative-desc">Add a sample of your content creation work here.</p>
             </div>
           </article>
-
-          <article class="card creative-card reveal">
-            <div class="creative-media">
-              <svg class="media-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="3" width="6" height="11" rx="3"/>
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>
-              </svg>
-              <span class="media-label">Event photos or clips here</span>
-              <span class="media-play" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </span>
-            </div>
-            <div class="creative-body">
-              <div class="creative-head">
-                <h3>Event Coverage</h3>
-                <span class="creative-tag">Live</span>
-              </div>
-              <p class="creative-desc">Add photos or coverage clips from an event here.</p>
-            </div>
-          </article>
         </div>
 
         <div class="creative-cta reveal">
@@ -2437,7 +2347,6 @@
             <h3>Activities &amp; Languages</h3>
             <ul class="project-list" style="margin-bottom: 1rem;">
               <li><strong>Event Management Lead</strong> — TRIVERA (The PoArt Club, DAVV)</li>
-              <li><strong>Member</strong> — Advertising &amp; PR Club (Sampoorna Club, IIPS DAVV)</li>
             </ul>
             <div class="tags">
               <span class="tag">English (Professional)</span>
