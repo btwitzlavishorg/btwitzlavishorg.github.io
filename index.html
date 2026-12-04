@@ -985,6 +985,234 @@
       50%, 100% { transform: translateX(100%); }
     }
 
+    /* Custom trailing cursor */
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 10000;
+      border-radius: 50%;
+      opacity: 0;
+      will-change: transform;
+    }
+
+    .cursor-dot {
+      width: 7px;
+      height: 7px;
+      margin: -3.5px 0 0 -3.5px;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+      transition: opacity 0.3s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.04);
+      transition: opacity 0.3s, width 0.22s, height 0.22s, margin 0.22s, background 0.22s, border-color 0.22s, box-shadow 0.22s;
+    }
+
+    body.cursor-custom,
+    body.cursor-custom * {
+      cursor: none;
+    }
+
+    body.cursor-custom.cursor-hover .cursor-ring {
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(16, 185, 129, 0.9);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+    }
+
+    body.cursor-custom.cursor-hover .cursor-dot {
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+    }
+
+    .cursor-dot.active,
+    .cursor-ring.active {
+      opacity: 1;
+    }
+
+    /* Glitch effect on the hero name */
+    h1 .glitch {
+      position: relative;
+      display: inline-block;
+    }
+
+    h1 .glitch::before,
+    h1 .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      -webkit-text-fill-color: currentColor;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    h1 .glitch::before {
+      color: #38bdf8;
+      text-shadow: 2px 0 #38bdf8, -2px 0 #a855f7;
+      clip-path: inset(0 0 55% 0);
+      animation: glitchTop 5.5s infinite steps(1);
+    }
+
+    h1 .glitch::after {
+      color: #a855f7;
+      text-shadow: -2px 0 #10b981, 2px 0 #38bdf8;
+      clip-path: inset(55% 0 0 0);
+      animation: glitchBottom 5.5s infinite steps(1);
+    }
+
+    @keyframes glitchTop {
+      0%, 90%, 100% { transform: translate(0); opacity: 0; }
+      91% { transform: translate(-3px, -2px); opacity: 0.9; }
+      92% { transform: translate(3px, 1px); opacity: 0.9; }
+      93% { transform: translate(-2px, 2px); opacity: 0.9; }
+      94% { transform: translate(0); opacity: 0; }
+    }
+
+    @keyframes glitchBottom {
+      0%, 91%, 100% { transform: translate(0); opacity: 0; }
+      92% { transform: translate(2px, 2px); opacity: 0.9; }
+      93% { transform: translate(-3px, -1px); opacity: 0.9; }
+      94% { transform: translate(2px, -2px); opacity: 0.9; }
+      95% { transform: translate(0); opacity: 0; }
+    }
+
+    /* Card spotlight that follows the pointer */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.16), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    /* Pulsing card glow */
+    .card:hover {
+      animation: cardPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes cardPulse {
+      0%, 100% { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4), 0 0 24px rgba(56, 189, 248, 0.12); }
+      50% { box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), 0 0 42px rgba(56, 189, 248, 0.28); }
+    }
+
+    /* Terminal breathing glow */
+    .terminal {
+      animation: floatCard 6s ease-in-out infinite, terminalPulse 4.5s ease-in-out infinite;
+    }
+
+    @keyframes terminalPulse {
+      0%, 100% { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.12); }
+      50% { box-shadow: 0 24px 65px rgba(0, 0, 0, 0.5), 0 0 34px rgba(56, 189, 248, 0.3), 0 0 0 1px rgba(56, 189, 248, 0.35); }
+    }
+
+    /* Reveal blur-in */
+    .reveal {
+      filter: blur(7px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
+    }
+
+    .reveal.visible {
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Animated gradient section headings */
+    .section-head h2,
+    .contact-info h2 {
+      background: linear-gradient(100deg, #f3f4f6 0%, #7dd3fc 30%, #10b981 55%, #f3f4f6 80%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 11s linear infinite;
+    }
+
+    /* Animated nav underlines */
+    .nav-links a {
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Reverse marquee */
+    .marquee.reverse .marquee-track {
+      animation-direction: reverse;
+    }
+
+    /* Shooting stars */
+    .meteor {
+      position: absolute;
+      top: var(--y, -10%);
+      left: var(--x, 0%);
+      width: 170px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.95));
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
+      opacity: 0;
+      transform-origin: left center;
+      animation: meteorFall var(--dur, 7s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes meteorFall {
+      0% { transform: translate3d(0, 0, 0) rotate(35deg); opacity: 0; }
+      8% { opacity: 1; }
+      65% { opacity: 1; }
+      100% { transform: translate3d(70vw, 115vh, 0) rotate(35deg); opacity: 0; }
+    }
+
+    /* Button click ripple */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      transform: scale(0);
+      pointer-events: none;
+      animation: rippleOut 0.6s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      to {
+        transform: scale(3.2);
+        opacity: 0;
+      }
+    }
+
     @media (max-width: 860px) {
       .cursor-glow {
         display: none;
@@ -1008,10 +1236,18 @@
       .reveal {
         opacity: 1;
         transform: none;
+        filter: none;
+      }
+
+      h1 .glitch::before,
+      h1 .glitch::after {
+        display: none;
       }
 
       #particles,
       .cursor-glow,
+      .cursor-dot,
+      .cursor-ring,
       .bg-aurora,
       .preloader {
         display: none;
@@ -1027,10 +1263,16 @@
     <span class="blob b1"></span>
     <span class="blob b2"></span>
     <span class="blob b3"></span>
+    <span class="meteor" style="--x: 2%; --y: -12%; --dur: 6s; --delay: 0s;"></span>
+    <span class="meteor" style="--x: 28%; --y: -22%; --dur: 8s; --delay: 2.2s;"></span>
+    <span class="meteor" style="--x: 58%; --y: -16%; --dur: 7s; --delay: 4.1s;"></span>
+    <span class="meteor" style="--x: 82%; --y: -26%; --dur: 9.5s; --delay: 1.3s;"></span>
   </div>
 
   <canvas id="particles" aria-hidden="true"></canvas>
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader-inner">
@@ -1062,7 +1304,7 @@
             <span class="badge-dot"></span>
             Indore, India · Open to Internships &amp; AI/Backend Roles
           </div>
-          <h1>Lavish Salgiya</h1>
+          <h1><span class="glitch" data-text="Lavish Salgiya">Lavish Salgiya</span></h1>
           <p class="subtitle"><span id="typewriter">Software Developer</span><span class="tw-caret"></span></p>
           <p class="hero-desc">
             Integrated M.Tech (IT) student building AI-powered tooling, backend systems, and web applications. Experienced in developing Model Context Protocol (MCP) servers, Retrieval-Augmented Generation (RAG) pipelines, and object-oriented software in Python, C++, and Java.
@@ -1090,8 +1332,7 @@
     <span class="t-str">"RAG Pipelines"</span>,
     <span class="t-str">"Backend &amp; OOP Systems"</span>
   ],
-  <span class="t-key">"coreStack"</span>: [<span class="t-str">"Python"</span>, <span class="t-str">"C++"</span>, <span class="t-str">"Java"</span>, <span class="t-str">"SQL"</span>],
-  <span class="t-key">"cgpa"</span>: <span class="t-num">7.80</span> <span class="t-cmt">// 3rd Year</span>
+  <span class="t-key">"coreStack"</span>: [<span class="t-str">"Python"</span>, <span class="t-str">"C++"</span>, <span class="t-str">"Java"</span>, <span class="t-str">"SQL"</span>]
 }</pre>
           </div>
         </div>
@@ -1304,6 +1545,34 @@
       </div>
     </section>
 
+    <!-- Reverse scrolling marquee -->
+    <div class="marquee reverse" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>AI Agents</span><span>✦</span>
+          <span>Vector Search</span><span>✦</span>
+          <span>Semantic Retrieval</span><span>✦</span>
+          <span>Python</span><span>✦</span>
+          <span>SQLite</span><span>✦</span>
+          <span>OOP</span><span>✦</span>
+          <span>Streamlit</span><span>✦</span>
+          <span>Hugging Face</span><span>✦</span>
+          <span>Problem Solving</span><span>✦</span>
+        </div>
+        <div class="marquee-group">
+          <span>AI Agents</span><span>✦</span>
+          <span>Vector Search</span><span>✦</span>
+          <span>Semantic Retrieval</span><span>✦</span>
+          <span>Python</span><span>✦</span>
+          <span>SQLite</span><span>✦</span>
+          <span>OOP</span><span>✦</span>
+          <span>Streamlit</span><span>✦</span>
+          <span>Hugging Face</span><span>✦</span>
+          <span>Problem Solving</span><span>✦</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Education & Leadership -->
     <section id="education">
       <div class="container">
@@ -1316,7 +1585,6 @@
           <div class="card reveal">
             <div class="meta-row">
               <span>2024 – Expected 2029</span>
-              <span>CGPA: 7.80 / 10.0 (3rd Year)</span>
             </div>
             <h3>Integrated B.Tech + M.Tech in Information Technology</h3>
             <p class="edu-school">
@@ -1596,6 +1864,44 @@
       animateGlow();
     }
 
+    // Custom trailing cursor (dot + ring)
+    const cursorDot = document.getElementById('cursorDot');
+    const cursorRing = document.getElementById('cursorRing');
+    if (cursorDot && cursorRing && !reduceMotion && finePointer) {
+      document.body.classList.add('cursor-custom');
+      cursorDot.classList.add('active');
+      cursorRing.classList.add('active');
+      let mx = window.innerWidth / 2;
+      let my = window.innerHeight / 2;
+      let dx = mx;
+      let dy = my;
+      let rx = mx;
+      let ry = my;
+
+      window.addEventListener('mousemove', e => {
+        mx = e.clientX;
+        my = e.clientY;
+        cursorDot.classList.add('active');
+        cursorRing.classList.add('active');
+      }, { passive: true });
+
+      const animateCursor = () => {
+        dx += (mx - dx) * 0.2;
+        dy += (my - dy) * 0.2;
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        cursorDot.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        cursorRing.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+        requestAnimationFrame(animateCursor);
+      };
+      animateCursor();
+
+      document.querySelectorAll('a, button, .tag, .card').forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+      });
+    }
+
     // 3D tilt on cards
     if (!reduceMotion && finePointer) {
       document.querySelectorAll('.card').forEach(card => {
@@ -1603,6 +1909,8 @@
           const rect = card.getBoundingClientRect();
           const px = (e.clientX - rect.left) / rect.width - 0.5;
           const py = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width) * 100 + '%');
+          card.style.setProperty('--my', ((e.clientY - rect.top) / rect.height) * 100 + '%');
           card.style.transform =
             `perspective(800px) rotateX(${-py * 7}deg) rotateY(${px * 9}deg) translateY(-4px)`;
         });
@@ -1626,6 +1934,22 @@
         });
       });
     }
+
+    // Click ripple on buttons
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 650);
+      });
+    });
   </script>
 </body>
 </html>
