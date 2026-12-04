@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lavish Salgiya | Software Developer — AI &amp; Backend Systems</title>
+  <meta name="description" content="Portfolio of Lavish Salgiya — Integrated M.Tech (IT) student building MCP servers, RAG pipelines, AI tooling, and backend systems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elevated: #111827;
+      --bg-card: #131c2e;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --accent-glow: rgba(56, 189, 248, 0.14);
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 14px;
+      --max-w: 1100px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.06), transparent 35%);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .logo {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 5.5rem 0 4.5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-2);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-2);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-2);
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 58ch;
+      margin-bottom: 2rem;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: transform 0.18s, background 0.2s, border-color 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06121e;
+    }
+
+    .btn-primary:hover {
+      background: #67cdfa;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    /* Terminal Card */
+    .terminal {
+      background: #0d1320;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      background: #131b2c;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dots span:nth-child(1) { background: #ef4444; }
+    .dots span:nth-child(2) { background: #f59e0b; }
+    .dots span:nth-child(3) { background: #10b981; }
+
+    .terminal-body {
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: #d1d5db;
+      overflow-x: auto;
+    }
+
+    .t-key { color: var(--accent); }
+    .t-str { color: #a7f3d0; }
+    .t-num { color: #fbbf24; }
+    .t-cmt { color: #6b7280; }
+
+    /* Sections */
+    section {
+      padding: 4.5rem 0;
+      border-top: 1px solid rgba(31, 41, 55, 0.65);
+    }
+
+    .section-head {
+      margin-bottom: 2.4rem;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    h2 {
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Skills */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #d1d5db;
+      padding: 0.3rem 0.65rem;
+      border-radius: 7px;
+    }
+
+    /* Projects */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .project-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .project-title a:hover {
+      color: var(--accent);
+    }
+
+    .project-type {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-2);
+    }
+
+    .project-link {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .project-link:hover {
+      background: var(--accent-glow);
+    }
+
+    .project-list {
+      list-style: none;
+      margin: 0.9rem 0 1.3rem;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    .project-list li {
+      position: relative;
+      padding-left: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .project-list li::before {
+      content: "▹";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* Education & Activities */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .edu-school {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Contact */
+    .contact-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(16, 185, 129, 0.06));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .contact-info p {
+      color: var(--text-muted);
+      max-width: 52ch;
+      margin-top: 0.5rem;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-family: var(--font-mono);
+    }
+
+    footer a {
+      color: var(--accent);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .edu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 3.5rem 0 3rem;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        background: #0d1320;
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        padding: 1.25rem 1.5rem;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .menu-btn {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">lavish<span>.dev</span></a>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">Menu</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge">
+            <span class="badge-dot"></span>
+            Indore, India · Open to Internships &amp; AI/Backend Roles
+          </div>
+          <h1>Lavish Salgiya</h1>
+          <p class="subtitle">Software Developer | AI &amp; Backend Systems</p>
+          <p class="hero-desc">
+            Integrated M.Tech (IT) student building AI-powered tooling, backend systems, and web applications. Experienced in developing Model Context Protocol (MCP) servers, Retrieval-Augmented Generation (RAG) pipelines, and object-oriented software in Python, C++, and Java.
+          </p>
+          <div class="cta-group">
+            <a href="#projects" class="btn btn-primary">View Projects ↓</a>
+            <a href="https://github.com/btwitzlavishorg" target="_blank" rel="noopener" class="btn btn-secondary">GitHub Profile ↗</a>
+            <a href="#contact" class="btn btn-secondary">Contact Me</a>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Developer profile summary">
+          <div class="terminal-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span>lavish_profile.json</span>
+          </div>
+          <div class="terminal-body">
+<pre>{
+  <span class="t-key">"name"</span>: <span class="t-str">"Lavish Salgiya"</span>,
+  <span class="t-key">"github"</span>: <span class="t-str">"@btwitzlavishorg"</span>,
+  <span class="t-key">"degree"</span>: <span class="t-str">"Integrated B.Tech + M.Tech (IT)"</span>,
+  <span class="t-key">"institute"</span>: <span class="t-str">"IIPS, DAVV Indore"</span>,
+  <span class="t-key">"focus"</span>: [
+    <span class="t-str">"MCP Servers"</span>,
+    <span class="t-str">"RAG Pipelines"</span>,
+    <span class="t-str">"Backend &amp; OOP Systems"</span>
+  ],
+  <span class="t-key">"coreStack"</span>: [<span class="t-str">"Python"</span>, <span class="t-str">"C++"</span>, <span class="t-str">"Java"</span>, <span class="t-str">"SQL"</span>],
+  <span class="t-key">"cgpa"</span>: <span class="t-num">7.80</span> <span class="t-cmt">// 3rd Year</span>
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Skills -->
+    <section id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">// Capabilities</span>
+          <h2>Technical Skills</h2>
+        </div>
+
+        <div class="skills-grid">
+          <div class="card reveal">
+            <h3>Languages</h3>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">C++</span>
+              <span class="tag">Java (Core/OOP)</span>
+              <span class="tag">SQL</span>
+              <span class="tag">HTML5</span>
+              <span class="tag">CSS3</span>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <h3>AI &amp; Data Systems</h3>
+            <div class="tags">
+              <span class="tag">Model Context Protocol (MCP)</span>
+              <span class="tag">RAG Pipelines</span>
+              <span class="tag">LangChain</span>
+              <span class="tag">ChromaDB</span>
+              <span class="tag">Hugging Face Embeddings</span>
+              <span class="tag">Ollama (Qwen 2.5)</span>
+              <span class="tag">ML Fundamentals</span>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <h3>Databases &amp; Backend</h3>
+            <div class="tags">
+              <span class="tag">Asynchronous Python (FastMCP)</span>
+              <span class="tag">SQLite (aiosqlite)</span>
+              <span class="tag">Relational DBMS</span>
+              <span class="tag">Streamlit</span>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <h3>Tools &amp; Environments</h3>
+            <div class="tags">
+              <span class="tag">Git</span>
+              <span class="tag">GitHub</span>
+              <span class="tag">VS Code</span>
+              <span class="tag">Linux / CLI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">// Selected Work</span>
+          <h2>Featured Projects</h2>
+        </div>
+
+        <div class="projects-grid">
+          <!-- Project 1 -->
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-top">
+                <div>
+                  <span class="project-type">AI Agent Tooling</span>
+                  <h3 class="project-title">
+                    <a href="https://github.com/btwitzlavishorg/mcp" target="_blank" rel="noopener">
+                      Smart Research Assistant MCP Server
+                    </a>
+                  </h3>
+                </div>
+                <a href="https://github.com/btwitzlavishorg/mcp" target="_blank" rel="noopener" class="project-link">GitHub ↗</a>
+              </div>
+              <ul class="project-list">
+                <li>Built a Model Context Protocol (MCP) server enabling LLMs and AI agents to manage research notes, parse multi-page PDFs, and inspect SQLite schemas securely.</li>
+                <li>Implemented sliding-window RAG retrieval and parameterized dynamic SQL querying over local knowledge bases.</li>
+              </ul>
+            </div>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">FastMCP</span>
+              <span class="tag">aiosqlite</span>
+              <span class="tag">pypdf</span>
+            </div>
+          </article>
+
+          <!-- Project 2 -->
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-top">
+                <div>
+                  <span class="project-type">Local LLM &amp; Vector Search</span>
+                  <h3 class="project-title">
+                    <a href="https://github.com/btwitzlavishorg/rag-pdf-reader-working" target="_blank" rel="noopener">
+                      RAG PDF Intelligence Reader
+                    </a>
+                  </h3>
+                </div>
+                <a href="https://github.com/btwitzlavishorg/rag-pdf-reader-working" target="_blank" rel="noopener" class="project-link">GitHub ↗</a>
+              </div>
+              <ul class="project-list">
+                <li>Developed a local document Q&amp;A web app powered by semantic vector search (ChromaDB, Hugging Face embeddings) and local LLM inference (Qwen 2.5 via Ollama).</li>
+                <li>Built an interactive Streamlit interface for multi-PDF ingestion, chunked indexing, and context-grounded answer generation.</li>
+              </ul>
+            </div>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">Streamlit</span>
+              <span class="tag">LangChain</span>
+              <span class="tag">ChromaDB</span>
+              <span class="tag">Ollama</span>
+            </div>
+          </article>
+
+          <!-- Project 3 -->
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-top">
+                <div>
+                  <span class="project-type">Backend / OOP Software</span>
+                  <h3 class="project-title">
+                    <a href="https://github.com/btwitzlavishorg/EmployeePayrollSystem" target="_blank" rel="noopener">
+                      Employee Payroll System
+                    </a>
+                  </h3>
+                </div>
+                <a href="https://github.com/btwitzlavishorg/EmployeePayrollSystem" target="_blank" rel="noopener" class="project-link">GitHub ↗</a>
+              </div>
+              <ul class="project-list">
+                <li>Developed an object-oriented payroll management system in Java to automate employee records, salary computation, and payment processing.</li>
+                <li>Applied core OOP principles—encapsulation, inheritance, and polymorphism—to structure distinct employee roles and payroll rules cleanly.</li>
+              </ul>
+            </div>
+            <div class="tags">
+              <span class="tag">Java</span>
+              <span class="tag">OOP</span>
+            </div>
+          </article>
+
+          <!-- Project 4 -->
+          <article class="card project-card reveal">
+            <div>
+              <div class="project-top">
+                <div>
+                  <span class="project-type">Procedural Graphics</span>
+                  <h3 class="project-title">
+                    <a href="https://github.com/btwitzlavishorg/rangoli-design-generator" target="_blank" rel="noopener">
+                      Rangoli Design Generator
+                    </a>
+                  </h3>
+                </div>
+                <a href="https://github.com/btwitzlavishorg/rangoli-design-generator" target="_blank" rel="noopener" class="project-link">GitHub ↗</a>
+              </div>
+              <ul class="project-list">
+                <li>Created a procedural pattern-generation tool that renders geometric and symmetrical Rangoli artwork programmatically.</li>
+                <li>Implemented coordinate geometry and iterative rendering logic to generate customizable, symmetric visual patterns.</li>
+              </ul>
+            </div>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">Web Graphics</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education & Leadership -->
+    <section id="education">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">// Background</span>
+          <h2>Education &amp; Leadership</h2>
+        </div>
+
+        <div class="edu-grid">
+          <div class="card reveal">
+            <div class="meta-row">
+              <span>2024 – Expected 2029</span>
+              <span>CGPA: 7.80 / 10.0 (3rd Year)</span>
+            </div>
+            <h3>Integrated B.Tech + M.Tech in Information Technology</h3>
+            <p class="edu-school">
+              International Institute of Professional Studies (IIPS), Devi Ahilya University (DAVV), Indore
+            </p>
+            <div class="tags">
+              <span class="tag">Data Structures &amp; Algorithms</span>
+              <span class="tag">DBMS</span>
+              <span class="tag">Discrete Structures</span>
+              <span class="tag">Computer Architecture</span>
+              <span class="tag">OOP</span>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="meta-row">
+              <span>Campus Leadership &amp; Additional</span>
+            </div>
+            <h3>Activities &amp; Languages</h3>
+            <ul class="project-list" style="margin-bottom: 1rem;">
+              <li><strong>Event Management Lead</strong> — TRIVERA (The PoArt Club, DAVV)</li>
+              <li><strong>Member</strong> — Advertising &amp; PR Club (Sampoorna Club, IIPS DAVV)</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">English (Professional)</span>
+              <span class="tag">Hindi (Native)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact-box reveal">
+          <div class="contact-info">
+            <span class="section-tag">// Let's Connect</span>
+            <h2>Get in Touch</h2>
+            <p>
+              Interested in collaborating on AI tooling, MCP/RAG systems, or backend engineering roles? Feel free to reach out directly.
+            </p>
+          </div>
+          <div class="contact-actions">
+            <a href="mailto:btwitzlavish@gmail.com" class="btn btn-primary">Email Me</a>
+            <button type="button" class="btn btn-secondary" id="copyEmailBtn">Copy Email</button>
+            <a href="https://github.com/btwitzlavishorg" target="_blank" rel="noopener" class="btn btn-secondary">GitHub ↗</a>
+            <a href="tel:+918349587648" class="btn btn-secondary">+91 8349587648</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built by Lavish Salgiya · Indore, Madhya Pradesh · <a href="https://github.com/btwitzlavishorg" target="_blank" rel="noopener">github.com/btwitzlavishorg</a>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+
+    menuBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => navLinks.classList.remove('open'));
+    });
+
+    // Copy email button
+    const copyBtn = document.getElementById('copyEmailBtn');
+    copyBtn.addEventListener('click', async () => {
+      const email = 'btwitzlavish@gmail.com';
+      try {
+        await navigator.clipboard.writeText(email);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy Email'; }, 2000);
+      } catch {
+        window.location.href = `mailto:${email}`;
+      }
+    });
+
+    // Subtle scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
