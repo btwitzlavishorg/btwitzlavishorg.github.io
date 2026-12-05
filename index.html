@@ -965,6 +965,8 @@
       border-bottom: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.015);
       padding: 0.85rem 0;
+      perspective: 820px;
+      perspective-origin: 50% 42%;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
@@ -973,6 +975,14 @@
       display: flex;
       width: max-content;
       animation: marquee 30s linear infinite;
+      transform: rotateX(11deg) scale(1.03);
+      transform-origin: 50% 50%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, translate;
+    }
+
+    .marquee:hover .marquee-track {
+      transform: rotateX(0deg) scale(1);
     }
 
     .marquee-group {
@@ -999,7 +1009,7 @@
     }
 
     @keyframes marquee {
-      to { transform: translateX(-50%); }
+      to { translate: -50% 0; }
     }
 
     /* Cards: tilt + shine */
@@ -2225,6 +2235,113 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 12px rgba(255, 255, 255, 0.05);
     }
 
+    /* ===== Extra 4D tesseracts in content sections ===== */
+    #skills,
+    #projects,
+    #experience,
+    #contact {
+      position: relative;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
+    .section-tesseract {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.62;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.14));
+      -webkit-mask-image: radial-gradient(ellipse 62% 72% at 50% 50%, #000 12%, transparent 78%);
+      mask-image: radial-gradient(ellipse 62% 72% at 50% 50%, #000 12%, transparent 78%);
+    }
+
+    #skillsTesseract {
+      transform: translate3d(6%, -3%, 0);
+    }
+
+    #projectsTesseract {
+      transform: translate3d(-7%, 4%, 0);
+    }
+
+    #experienceTesseract {
+      transform: translate3d(-5%, 2%, 0) scale(1.08);
+    }
+
+    #contactTesseract {
+      transform: translate3d(24%, -4%, 0);
+    }
+
+    #skills .container,
+    #projects .container,
+    #experience .container,
+    #contact .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== Project cards: stacked slab depth ===== */
+    .project-card {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.8),
+        0 8px 0 -4px #0d0d0d,
+        0 9px 0 -4px rgba(255, 255, 255, 0.1),
+        0 16px 0 -8px #080808,
+        0 17px 0 -8px rgba(255, 255, 255, 0.06),
+        0 28px 50px rgba(0, 0, 0, 0.78);
+    }
+
+    .project-card:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.85),
+        0 12px 0 -4px #111111,
+        0 13px 0 -4px rgba(255, 255, 255, 0.16),
+        0 24px 0 -8px #0a0a0a,
+        0 25px 0 -8px rgba(255, 255, 255, 0.09),
+        0 42px 72px rgba(0, 0, 0, 0.92),
+        0 0 26px rgba(255, 255, 255, 0.05);
+    }
+
+    .project-card > div {
+      transform: translateZ(30px);
+      transform-style: preserve-3d;
+    }
+
+    .project-card .project-title {
+      transform: translateZ(14px);
+    }
+
+    .project-card .tags {
+      transform: translateZ(38px);
+      transform-style: preserve-3d;
+    }
+
+    @media (max-width: 860px) {
+      .section-tesseract {
+        opacity: 0.34;
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.08));
+      }
+
+      #contactTesseract {
+        opacity: 0.2;
+        transform: translate3d(32%, -4%, 0) scale(0.9);
+      }
+
+      .marquee-track {
+        transform: rotateX(8deg) scale(1.02);
+      }
+
+      .project-card > div,
+      .project-card .tags {
+        transform: none;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *,
       *::before,
@@ -2251,6 +2368,7 @@
       .preloader,
       .hero::before,
       .hero-tesseract,
+      .section-tesseract,
       .holo-chip,
       .orbit {
         display: none;
@@ -2408,6 +2526,7 @@
 
     <!-- Technical Skills -->
     <section id="skills">
+      <canvas class="section-tesseract" id="skillsTesseract" aria-hidden="true"></canvas>
       <div class="container">
         <div class="section-head reveal">
           <span class="section-tag">// Capabilities</span>
@@ -2465,6 +2584,7 @@
 
     <!-- Projects -->
     <section id="projects">
+      <canvas class="section-tesseract" id="projectsTesseract" aria-hidden="true"></canvas>
       <div class="container">
         <div class="section-head reveal">
           <span class="section-tag">// Selected Work</span>
@@ -2610,6 +2730,7 @@
 
     <!-- Experience & Leadership -->
     <section id="experience">
+      <canvas class="section-tesseract" id="experienceTesseract" aria-hidden="true"></canvas>
       <div class="container">
         <div class="section-head reveal">
           <span class="section-tag">// Campus &amp; Creative Leadership</span>
@@ -2961,6 +3082,7 @@
 
     <!-- Contact -->
     <section id="contact">
+      <canvas class="section-tesseract" id="contactTesseract" aria-hidden="true"></canvas>
       <div class="container">
         <div class="contact-box reveal">
           <div class="contact-info">
@@ -3227,10 +3349,12 @@
       }
     }
 
-    // 4D tesseract: 16 vertices, 32 edges, rotating through the W axis
-    const tesseract = document.getElementById('tesseract');
-    if (tesseract && !reduceMotion) {
-      const tctx = tesseract.getContext('2d', { alpha: true });
+    // Reusable 4D hypercube renderer: 16 vertices, 32 edges, rotating through W
+    function initHypercube(canvas, opts = {}) {
+      if (!canvas || reduceMotion) return;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
       const verts = [];
       for (let i = 0; i < 16; i++) {
         verts.push([
@@ -3250,13 +3374,21 @@
         }
       }
 
-      let tw = 0;
-      let th = 0;
-      let tRaf = 0;
-      let tStart = performance.now();
-      let tMouseX = 0.5;
-      let tMouseY = 0.5;
-      let tScroll = 0;
+      const scaleFactor = opts.scale || 0.105;
+      const centerY = opts.centerY == null ? 0.5 : opts.centerY;
+      const speed = opts.speed || 1;
+      const brightness = opts.brightness == null ? 1 : opts.brightness;
+      const interactive = opts.interactive === true;
+
+      let w = 0;
+      let h = 0;
+      let raf = 0;
+      let lastNow = 0;
+      let elapsed = 0;
+      let scrollPhase = 0;
+      let mx = 0;
+      let my = 0;
+      let inView = true;
 
       const rotatePlane = (v, a, b, angle) => {
         const c = Math.cos(angle);
@@ -3267,38 +3399,34 @@
         v[b] = va * s + vb * c;
       };
 
-      const sizeTesseract = () => {
+      const resize = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        tw = tesseract.clientWidth || window.innerWidth;
-        th = tesseract.clientHeight || 600;
-        tesseract.width = tw * dpr;
-        tesseract.height = th * dpr;
-        tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        w = canvas.clientWidth || 300;
+        h = canvas.clientHeight || 300;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
 
-      const tesseractTick = (now) => {
-        if (window.scrollY > th + 400) {
-          tRaf = requestAnimationFrame(tesseractTick);
-          return;
-        }
-        tctx.clearRect(0, 0, tw, th);
-        const t = (now - tStart) * 0.001;
-        tScroll += (window.scrollY - tScroll) * 0.05;
+      const draw = (t) => {
+        ctx.clearRect(0, 0, w, h);
+        scrollPhase += (window.scrollY * 0.0016 - scrollPhase) * 0.05;
 
-        const mx = (tMouseX - 0.5) * 2;
-        const my = (tMouseY - 0.5) * 2;
+        const autoX = interactive ? mx : Math.sin(t * 0.34) * 0.55;
+        const autoY = interactive ? my : Math.cos(t * 0.27) * 0.4;
+
         const projected = [];
-        const cx = tw / 2;
-        const cy = th * 0.5;
-        const scale = Math.min(tw, th) * 0.105;
+        const cx = w / 2;
+        const cy = h * centerY;
+        const scale = Math.min(w, h) * scaleFactor;
 
         for (let i = 0; i < verts.length; i++) {
           const v = verts[i].slice();
 
-          rotatePlane(v, 0, 3, t * 0.42 + mx * 0.9);
-          rotatePlane(v, 1, 2, t * 0.31 + my * 0.6);
-          rotatePlane(v, 2, 3, t * 0.23 + tScroll * 0.0016);
-          rotatePlane(v, 0, 1, t * 0.17 + my * 0.35);
+          rotatePlane(v, 0, 3, t * 0.42 + autoX * 0.9);
+          rotatePlane(v, 1, 2, t * 0.31 + autoY * 0.6);
+          rotatePlane(v, 2, 3, t * 0.23 + scrollPhase);
+          rotatePlane(v, 0, 1, t * 0.17 + autoY * 0.35);
 
           // Bounded 4D -> 3D projection, then orthographic 3D -> 2D.
           const wDist = 4;
@@ -3312,53 +3440,116 @@
           });
         }
 
-        tctx.lineCap = 'round';
+        ctx.lineCap = 'round';
 
         for (let e = 0; e < edges.length; e++) {
           const a = projected[edges[e][0]];
           const b = projected[edges[e][1]];
           const depth = (a.z + b.z) / 2;
-          const alpha = Math.max(0.04, Math.min(0.72, 0.3 - depth * 0.22));
+          const alpha = Math.max(0.04, Math.min(0.72, 0.3 - depth * 0.22)) * brightness;
           const hue = (a.w + b.w) > 0 ? '255,255,255' : '120,120,120';
-          tctx.strokeStyle = `rgba(${hue},${alpha})`;
-          tctx.lineWidth = Math.max(0.5, 1.1 - depth * 0.3);
-          tctx.shadowColor = `rgba(${hue},0.7)`;
-          tctx.shadowBlur = 10;
-          tctx.beginPath();
-          tctx.moveTo(a.x, a.y);
-          tctx.lineTo(b.x, b.y);
-          tctx.stroke();
+          ctx.strokeStyle = `rgba(${hue},${alpha})`;
+          ctx.lineWidth = Math.max(0.5, 1.1 - depth * 0.3);
+          ctx.shadowColor = `rgba(${hue},0.7)`;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
         }
 
-        tctx.shadowBlur = 0;
+        ctx.shadowBlur = 0;
         for (let i = 0; i < projected.length; i++) {
           const p = projected[i];
           const r = Math.max(0.7, 2.1 - p.z * 0.5);
-          tctx.beginPath();
-          tctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-          tctx.fillStyle = p.w > 0 ? 'rgba(220,220,220,0.85)' : 'rgba(160,160,160,0.85)';
-          tctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = p.w > 0
+            ? `rgba(220,220,220,${0.85 * brightness})`
+            : `rgba(160,160,160,${0.85 * brightness})`;
+          ctx.fill();
         }
-
-        tRaf = requestAnimationFrame(tesseractTick);
       };
 
-      window.addEventListener('resize', sizeTesseract);
-      window.addEventListener('mousemove', e => {
-        tMouseX = e.clientX / window.innerWidth;
-        tMouseY = e.clientY / window.innerHeight;
-      }, { passive: true });
+      const frame = (now) => {
+        if (!lastNow) lastNow = now;
+        elapsed += Math.min(0.05, (now - lastNow) / 1000) * speed;
+        lastNow = now;
+        draw(elapsed);
+        raf = inView ? requestAnimationFrame(frame) : 0;
+      };
+
+      const start = () => {
+        if (raf) return;
+        lastNow = 0;
+        raf = requestAnimationFrame(frame);
+      };
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !inView) {
+            inView = true;
+            start();
+          } else if (!entry.isIntersecting) {
+            inView = false;
+          }
+        });
+      }, { rootMargin: '180px 0px' });
+      io.observe(canvas);
+
+      if (interactive) {
+        window.addEventListener('mousemove', e => {
+          mx = (e.clientX / window.innerWidth - 0.5) * 2;
+          my = (e.clientY / window.innerHeight - 0.5) * 2;
+        }, { passive: true });
+      }
+
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) cancelAnimationFrame(tRaf);
-        else {
-          tStart = performance.now();
-          tRaf = requestAnimationFrame(tesseractTick);
+        if (document.hidden) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        } else if (inView) {
+          start();
         }
       });
 
-      sizeTesseract();
-      tRaf = requestAnimationFrame(tesseractTick);
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(resize).observe(canvas);
+      } else {
+        window.addEventListener('resize', resize);
+      }
+
+      resize();
+      start();
     }
+
+    initHypercube(document.getElementById('tesseract'), {
+      interactive: true,
+      scale: 0.105,
+      brightness: 1
+    });
+    initHypercube(document.getElementById('skillsTesseract'), {
+      scale: 0.13,
+      speed: 0.72,
+      brightness: 0.82
+    });
+    initHypercube(document.getElementById('projectsTesseract'), {
+      scale: 0.11,
+      speed: 0.58,
+      brightness: 0.74,
+      centerY: 0.46
+    });
+    initHypercube(document.getElementById('experienceTesseract'), {
+      scale: 0.15,
+      speed: 0.5,
+      brightness: 0.68
+    });
+    initHypercube(document.getElementById('contactTesseract'), {
+      scale: 0.3,
+      speed: 0.42,
+      brightness: 0.62,
+      centerY: 0.44
+    });
 
     // 3D depth-field background (3 spatial axes + time/scroll)
     const canvas = document.getElementById('particles');
