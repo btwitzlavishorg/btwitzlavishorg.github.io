@@ -2321,6 +2321,279 @@
       transform-style: preserve-3d;
     }
 
+    /* ===== Interactive specimen lab ===== */
+    #lab {
+      position: relative;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
+    .lab-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.72fr);
+      border: 1px solid #1a1a1a;
+      border-radius: calc(var(--radius) + 4px);
+      overflow: hidden;
+      background: #030303;
+      box-shadow:
+        0 34px 80px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transform-style: preserve-3d;
+    }
+
+    .lab-stage {
+      position: relative;
+      min-height: 500px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.055), transparent 58%),
+        #020202;
+      border-right: 1px solid #161616;
+    }
+
+    .lab-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 42%, rgba(0, 0, 0, 0.55) 100%);
+    }
+
+    .lab-floor {
+      position: absolute;
+      left: -30%;
+      right: -30%;
+      bottom: -6%;
+      height: 68%;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+      background-size: 46px 46px;
+      transform: perspective(520px) rotateX(70deg);
+      transform-origin: 50% 100%;
+      opacity: 0.5;
+      -webkit-mask-image: linear-gradient(to top, #000 8%, transparent 82%);
+      mask-image: linear-gradient(to top, #000 8%, transparent 82%);
+      animation: labFloorScroll 9s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes labFloorScroll {
+      to { background-position: 0 46px, 46px 0; }
+    }
+
+    .lab-scan {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18%;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.055), transparent);
+      animation: labScan 6.5s ease-in-out infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes labScan {
+      0% { transform: translateY(-30%); }
+      50% { transform: translateY(460%); }
+      100% { transform: translateY(-30%); }
+    }
+
+    #morphCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      outline: none;
+      touch-action: pan-y;
+    }
+
+    #morphCanvas:focus-visible {
+      outline: 1px solid rgba(255, 255, 255, 0.35);
+      outline-offset: -6px;
+    }
+
+    .lab-stage.is-dragging #morphCanvas {
+      cursor: grabbing;
+    }
+
+    .lab-corner {
+      position: absolute;
+      z-index: 4;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .lab-corner--tl { top: 9px; left: 9px; border-top: 1px solid; border-left: 1px solid; }
+    .lab-corner--tr { top: 9px; right: 9px; border-top: 1px solid; border-right: 1px solid; }
+    .lab-corner--bl { bottom: 9px; left: 9px; border-bottom: 1px solid; border-left: 1px solid; }
+    .lab-corner--br { bottom: 9px; right: 9px; border-bottom: 1px solid; border-right: 1px solid; }
+
+    .lab-hud {
+      position: absolute;
+      left: 1.1rem;
+      right: 1.1rem;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #7d7d7d;
+      pointer-events: none;
+    }
+
+    .lab-hud--top { top: 1rem; }
+    .lab-hud--bottom { bottom: 1rem; align-items: flex-end; }
+
+    .lab-hud strong {
+      color: #ededed;
+      font-weight: 500;
+    }
+
+    .lab-hint {
+      max-width: 56%;
+      text-align: right;
+      line-height: 1.6;
+      color: #666;
+    }
+
+    .lab-panel {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.6rem;
+      padding: 1.6rem;
+      background: linear-gradient(180deg, #060606, #020202);
+    }
+
+    .lab-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.6rem 1rem;
+      padding-bottom: 1.2rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid #141414;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .lab-meta-key { color: #6f6f6f; }
+    .lab-meta-val { color: #ececec; text-align: right; }
+
+    .lab-forms {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .lab-form {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #bdbdbd;
+      background: #080808;
+      border: 1px solid #1e1e1e;
+      border-radius: 8px;
+      padding: 0.72rem 0.5rem;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+      transform-style: preserve-3d;
+    }
+
+    .lab-form:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.4);
+      background: #101010;
+      transform: translateY(-2px) translateZ(10px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    .lab-form.is-active {
+      color: #000;
+      background: #f2f2f2;
+      border-color: #f2f2f2;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.22),
+        0 10px 24px rgba(0, 0, 0, 0.8),
+        0 0 22px rgba(255, 255, 255, 0.12);
+    }
+
+    .lab-form:focus-visible {
+      outline: 1px solid rgba(255, 255, 255, 0.5);
+      outline-offset: 2px;
+    }
+
+    .lab-note {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 860px) {
+      .lab-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .lab-stage {
+        min-height: 390px;
+        border-right: none;
+        border-bottom: 1px solid #161616;
+      }
+
+      .lab-panel {
+        padding: 1.25rem;
+        gap: 1.25rem;
+      }
+
+      .lab-hud {
+        font-size: 0.55rem;
+        letter-spacing: 0.1em;
+      }
+
+      .lab-hint {
+        max-width: 62%;
+        line-height: 1.5;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .lab-stage {
+        min-height: 330px;
+      }
+
+      .lab-hud--bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+
+      .lab-hint {
+        max-width: 100%;
+        text-align: left;
+      }
+    }
+
     @media (max-width: 860px) {
       .section-tesseract {
         opacity: 0.34;
@@ -2425,6 +2698,7 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="#skills">Skills</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="#lab">Lab</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#creative">Creative</a></li>
         <li><a href="#resume">Resume</a></li>
@@ -2727,6 +3001,59 @@
         </div>
       </div>
     </div>
+
+    <!-- Interactive Specimen Lab -->
+    <section id="lab" aria-label="Interactive 3D specimen lab">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">// Interactive Specimen</span>
+          <h2>Systems Lab</h2>
+          <p class="section-sub">A particle specimen that reassembles into the shapes behind the work. Drag to rotate it, or pick a form and watch the cloud rebuild.</p>
+        </div>
+
+        <div class="lab-shell reveal">
+          <div class="lab-stage" id="labStage">
+            <div class="lab-floor" aria-hidden="true"></div>
+            <div class="lab-scan" aria-hidden="true"></div>
+            <canvas id="morphCanvas" tabindex="0" role="img" aria-label="Interactive 3D particle specimen. Drag to rotate, use arrow keys to nudge, double click to reset the view. Choose a form from the panel."></canvas>
+            <span class="lab-corner lab-corner--tl" aria-hidden="true"></span>
+            <span class="lab-corner lab-corner--tr" aria-hidden="true"></span>
+            <span class="lab-corner lab-corner--bl" aria-hidden="true"></span>
+            <span class="lab-corner lab-corner--br" aria-hidden="true"></span>
+
+            <div class="lab-hud lab-hud--top" aria-hidden="true">
+              <span>SPECIMEN <strong>/ 001</strong></span>
+              <span>STATE <strong id="labFormLabel">CUBE</strong></span>
+            </div>
+            <div class="lab-hud lab-hud--bottom" aria-hidden="true">
+              <span id="labCoords">RY 020 / RX +11</span>
+              <span class="lab-hint">Drag to rotate · Arrows to nudge · Double-click reset</span>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div>
+              <div class="lab-meta-grid">
+                <span class="lab-meta-key">Particles</span><span class="lab-meta-val" id="labCount">—</span>
+                <span class="lab-meta-key">Forms</span><span class="lab-meta-val">08</span>
+                <span class="lab-meta-key">Mode</span><span class="lab-meta-val">Live / 3D</span>
+              </div>
+              <div class="lab-forms" role="group" aria-label="Choose a specimen form">
+                <button class="lab-form is-active" type="button" data-form="cube" aria-pressed="true">Cube</button>
+                <button class="lab-form" type="button" data-form="torus" aria-pressed="false">Torus</button>
+                <button class="lab-form" type="button" data-form="knot" aria-pressed="false">Knot</button>
+                <button class="lab-form" type="button" data-form="helix" aria-pressed="false">Helix</button>
+                <button class="lab-form" type="button" data-form="sphere" aria-pressed="false">Sphere</button>
+                <button class="lab-form" type="button" data-form="mcp" aria-pressed="false">MCP</button>
+                <button class="lab-form" type="button" data-form="rag" aria-pressed="false">RAG</button>
+                <button class="lab-form" type="button" data-form="ai" aria-pressed="false">AI</button>
+              </div>
+            </div>
+            <p class="lab-note">Each form is built from the same particle field — a nod to how the same primitives reassemble into agents, retrieval pipelines, and backend systems.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Experience & Leadership -->
     <section id="experience">
@@ -3154,11 +3481,43 @@
     window.addEventListener('resize', updateProgress);
     updateProgress();
 
+    // VEYL-style decode reveal for section tags
+    const scrambleGlyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#<>';
+    const scrambleTag = (el) => {
+      if (!el || reduceMotion) return;
+      const finalText = el.textContent;
+      const total = finalText.length;
+      let frame = 0;
+      const timer = setInterval(() => {
+        frame++;
+        let next = '';
+        for (let i = 0; i < total; i++) {
+          const ch = finalText[i];
+          if (ch === ' ') {
+            next += ' ';
+          } else {
+            next += frame > i * 1.4 + 4
+              ? ch
+              : scrambleGlyphs[Math.floor(Math.random() * scrambleGlyphs.length)];
+          }
+        }
+        el.textContent = next;
+        if (frame > total * 1.4 + 10) {
+          clearInterval(timer);
+          el.textContent = finalText;
+        }
+      }, 26);
+    };
+
     // Scroll reveal with stagger
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
+          const tag = entry.target.matches('.section-tag')
+            ? entry.target
+            : entry.target.querySelector('.section-tag');
+          if (tag) scrambleTag(tag);
           observer.unobserve(entry.target);
         }
       });
@@ -3550,6 +3909,527 @@
       brightness: 0.62,
       centerY: 0.44
     });
+
+    // Interactive particle specimen lab
+    function initMorphLab(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      const stage = document.getElementById('labStage') || canvas.parentElement;
+      const shell = canvas.closest('.lab-shell');
+      const labelEl = document.getElementById('labFormLabel');
+      const coordsEl = document.getElementById('labCoords');
+      const countEl = document.getElementById('labCount');
+      const formButtons = Array.from(document.querySelectorAll('.lab-form[data-form]'));
+      const still = reduceMotion;
+      const COUNT = window.matchMedia('(max-width: 700px)').matches ? 700 : 1150;
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      // Soft particle sprite — fast enough to draw the whole swarm every frame.
+      const sprite = (() => {
+        const s = document.createElement('canvas');
+        s.width = s.height = 32;
+        const sc = s.getContext('2d');
+        const g = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.28, 'rgba(255,255,255,0.72)');
+        g.addColorStop(0.65, 'rgba(255,255,255,0.2)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        sc.fillStyle = g;
+        sc.fillRect(0, 0, 32, 32);
+        return s;
+      })();
+
+      const cubeShape = () => {
+        const pts = [];
+        const c = 0.95;
+        const verts = [
+          [-c, -c, -c], [c, -c, -c], [c, c, -c], [-c, c, -c],
+          [-c, -c, c], [c, -c, c], [c, c, c], [-c, c, c]
+        ];
+        const edges = [
+          [0, 1], [1, 2], [2, 3], [3, 0],
+          [4, 5], [5, 6], [6, 7], [7, 4],
+          [0, 4], [1, 5], [2, 6], [3, 7]
+        ];
+        for (let i = 0; i < COUNT; i++) {
+          const e = edges[i % edges.length];
+          const a = verts[e[0]];
+          const b = verts[e[1]];
+          const t = Math.random();
+          pts.push([
+            a[0] + (b[0] - a[0]) * t + rand(-0.02, 0.02),
+            a[1] + (b[1] - a[1]) * t + rand(-0.02, 0.02),
+            a[2] + (b[2] - a[2]) * t + rand(-0.02, 0.02)
+          ]);
+        }
+        return pts;
+      };
+
+      const torusShape = () => {
+        const pts = [];
+        const R = 1.0;
+        const r = 0.4;
+        for (let i = 0; i < COUNT; i++) {
+          const u = Math.random() * Math.PI * 2;
+          const v = Math.random() * Math.PI * 2;
+          const rr = r + rand(-0.03, 0.03);
+          pts.push([
+            (R + rr * Math.cos(v)) * Math.cos(u),
+            rr * Math.sin(v),
+            (R + rr * Math.cos(v)) * Math.sin(u)
+          ]);
+        }
+        return pts;
+      };
+
+      const knotShape = () => {
+        const pts = [];
+        for (let i = 0; i < COUNT; i++) {
+          const t = Math.random() * Math.PI * 2;
+          const rr = 0.62 + 0.38 * Math.cos(3 * t);
+          pts.push([
+            rr * Math.cos(2 * t) * 0.95 + rand(-0.07, 0.07),
+            0.38 * Math.sin(3 * t) + rand(-0.07, 0.07),
+            rr * Math.sin(2 * t) * 0.95 + rand(-0.07, 0.07)
+          ]);
+        }
+        return pts;
+      };
+
+      const helixShape = () => {
+        const pts = [];
+        const turns = 3.2;
+        const height = 2.2;
+        const radius = 0.62;
+        const span = Math.PI * 2 * turns;
+        for (let i = 0; i < COUNT; i++) {
+          if (i % 4 === 0) {
+            const t = Math.random() * span;
+            const y = (t / span - 0.5) * height;
+            const f = Math.random();
+            pts.push([
+              radius * Math.cos(t) * (1 - f) + radius * Math.cos(t + Math.PI) * f + rand(-0.02, 0.02),
+              y + rand(-0.02, 0.02),
+              radius * Math.sin(t) * (1 - f) + radius * Math.sin(t + Math.PI) * f + rand(-0.02, 0.02)
+            ]);
+          } else {
+            const strand = i % 2 ? Math.PI : 0;
+            const t = Math.random() * span;
+            const y = (t / span - 0.5) * height;
+            pts.push([
+              radius * Math.cos(t + strand) + rand(-0.03, 0.03),
+              y + rand(-0.03, 0.03),
+              radius * Math.sin(t + strand) + rand(-0.03, 0.03)
+            ]);
+          }
+        }
+        return pts;
+      };
+
+      const sphereShape = () => {
+        const pts = [];
+        for (let i = 0; i < COUNT; i++) {
+          const y = 1 - (i / (COUNT - 1)) * 2;
+          const rad = Math.sqrt(Math.max(0, 1 - y * y));
+          const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+          const r = 1.12 + rand(-0.025, 0.025);
+          pts.push([
+            Math.cos(theta) * rad * r,
+            y * r,
+            Math.sin(theta) * rad * r
+          ]);
+        }
+        return pts;
+      };
+
+      const textShape = (text) => {
+        const c = document.createElement('canvas');
+        const fontSize = 200;
+        const font = '700 ' + fontSize + 'px "JetBrains Mono", "SFMono-Regular", Consolas, monospace';
+        const measure = c.getContext('2d');
+        measure.font = font;
+        const textWidth = Math.ceil(measure.measureText(text).width);
+        c.width = Math.max(64, textWidth + 80);
+        c.height = 320;
+        const tc = c.getContext('2d');
+        tc.font = font;
+        tc.textAlign = 'center';
+        tc.textBaseline = 'middle';
+        tc.fillStyle = '#fff';
+        tc.fillText(text, c.width / 2, c.height / 2);
+
+        const data = tc.getImageData(0, 0, c.width, c.height).data;
+        const pool = [];
+        for (let y = 0; y < c.height; y += 2) {
+          for (let x = 0; x < c.width; x += 2) {
+            if (data[(y * c.width + x) * 4 + 3] > 128) pool.push([x, y]);
+          }
+        }
+
+        const pts = [];
+        const unit = 1.55 / fontSize;
+        const safePool = pool.length ? pool : [[c.width / 2, c.height / 2]];
+        for (let i = 0; i < COUNT; i++) {
+          const idx = Math.min(
+            safePool.length - 1,
+            Math.floor((i + Math.random()) * safePool.length / COUNT)
+          );
+          const s = safePool[idx];
+          pts.push([
+            (s[0] - c.width / 2) * unit + rand(-0.004, 0.004),
+            -(s[1] - c.height / 2) * unit + rand(-0.004, 0.004),
+            rand(-0.07, 0.07)
+          ]);
+        }
+        return pts;
+      };
+
+      const forms = {
+        cube: cubeShape(),
+        torus: torusShape(),
+        knot: knotShape(),
+        helix: helixShape(),
+        sphere: sphereShape(),
+        mcp: textShape('MCP'),
+        rag: textShape('RAG'),
+        ai: textShape('A I')
+      };
+
+      const particles = [];
+      for (let i = 0; i < COUNT; i++) {
+        const phi = Math.acos(1 - 2 * Math.random());
+        const theta = Math.random() * Math.PI * 2;
+        const r = rand(1.7, 2.9);
+        particles.push({
+          x: Math.sin(phi) * Math.cos(theta) * r,
+          y: Math.cos(phi) * r,
+          z: Math.sin(phi) * Math.sin(theta) * r,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          speed: rand(0.045, 0.1),
+          tone: rand(0.55, 1)
+        });
+      }
+
+      const state = {
+        rotX: 0.2,
+        rotY: 0.35,
+        velX: 0,
+        velY: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        form: 'cube',
+        userTouched: false
+      };
+
+      let targets = forms.cube;
+      let w = 0;
+      let h = 0;
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.clientWidth || 800;
+        h = canvas.clientHeight || 500;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      const draw = (dt, advance) => {
+        if (!w || !h) return;
+        ctx.clearRect(0, 0, w, h);
+
+        if (advance) {
+          if (!state.dragging) {
+            state.rotY += state.velY + 0.0012 * (dt / 16.67);
+            state.rotX += state.velX;
+            state.velY *= 0.945;
+            state.velX *= 0.945;
+            state.rotX = Math.max(-1.25, Math.min(1.25, state.rotX));
+          }
+          const frameScale = Math.max(0.25, Math.min(4, dt / 16.67));
+          const drag = Math.pow(0.9, frameScale);
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            const t = targets[i];
+            const k = 1 - Math.pow(1 - p.speed, frameScale);
+            p.vx *= drag;
+            p.vy *= drag;
+            p.vz *= drag;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.z += p.vz;
+            p.x += (t[0] - p.x) * k;
+            p.y += (t[1] - p.y) * k;
+            p.z += (t[2] - p.z) * k;
+          }
+        }
+
+        const cy = Math.cos(state.rotY);
+        const sy = Math.sin(state.rotY);
+        const cx = Math.cos(state.rotX);
+        const sx = Math.sin(state.rotX);
+        const centerX = w / 2;
+        const centerY = h * 0.51;
+        const scale = Math.min(w, h) * 0.28;
+        const camera = 4.6;
+
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const x1 = p.x * cy - p.z * sy;
+          const z1 = p.x * sy + p.z * cy;
+          const y1 = p.y * cx - z1 * sx;
+          const z2 = p.y * sx + z1 * cx;
+          const persp = camera / (camera - z2);
+          const px = centerX + x1 * persp * scale;
+          const py = centerY + y1 * persp * scale;
+          if (px < -24 || px > w + 24 || py < -24 || py > h + 24) continue;
+
+          const depth = Math.max(0, Math.min(1, (z2 + 2.2) / 4.4));
+          const alpha = (0.16 + depth * 0.74) * p.tone;
+          const size = (0.8 + depth * 2.0) * Math.min(1.55, persp);
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(sprite, px - size, py - size, size * 2, size * 2);
+
+          const core = 0.4 + depth * 0.75;
+          ctx.fillRect(px - core, py - core, core * 2, core * 2);
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      };
+
+      const updateHud = () => {
+        if (coordsEl) {
+          const ry = ((state.rotY * 180 / Math.PI) % 360 + 360) % 360;
+          const rx = state.rotX * 180 / Math.PI;
+          const rxLabel = (rx >= 0 ? '+' : '-') + String(Math.abs(Math.round(rx))).padStart(2, '0');
+          coordsEl.textContent = 'RY ' + String(Math.round(ry)).padStart(3, '0') + ' / RX ' + rxLabel;
+        }
+      };
+
+      let decodeTimer = 0;
+      const setLabel = (name, animate) => {
+        if (!labelEl) return;
+        const text = name.toUpperCase();
+        clearInterval(decodeTimer);
+        if (!animate || still) {
+          labelEl.textContent = text;
+          return;
+        }
+        const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>';
+        let frame = 0;
+        decodeTimer = setInterval(() => {
+          frame++;
+          let out = '';
+          for (let i = 0; i < text.length; i++) {
+            out += frame > i * 2 + 4
+              ? text[i]
+              : glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+          labelEl.textContent = out;
+          if (frame > text.length * 2 + 8) {
+            clearInterval(decodeTimer);
+            labelEl.textContent = text;
+          }
+        }, 28);
+      };
+
+      const setForm = (name, opts = {}) => {
+        if (!forms[name]) return;
+        const snap = opts.snap === true;
+        state.form = name;
+        targets = forms[name];
+        canvas.dataset.form = name;
+
+        if (snap) {
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x = targets[i][0];
+            p.y = targets[i][1];
+            p.z = targets[i][2];
+            p.vx = p.vy = p.vz = 0;
+          }
+        } else {
+          state.velX = 0;
+          state.velY = 0;
+          state.rotX = 0.18;
+          state.rotY = 0.18;
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            const len = Math.hypot(p.x, p.y, p.z) || 1;
+            const burst = 0.012 + Math.random() * 0.04;
+            p.vx += (p.x / len) * burst;
+            p.vy += (p.y / len) * burst;
+            p.vz += (p.z / len) * burst;
+          }
+        }
+
+        formButtons.forEach(btn => {
+          const active = btn.dataset.form === name;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        setLabel(name, !snap);
+        updateHud();
+        if (snap) draw(0, false);
+      };
+
+      let raf = 0;
+      let lastNow = 0;
+      let cycleTime = 0;
+      let lastHud = 0;
+      let inView = true;
+
+      const frame = (now) => {
+        if (!lastNow) lastNow = now;
+        const rawDt = now - lastNow;
+        const dt = Math.min(50, rawDt);
+        lastNow = now;
+        cycleTime += rawDt;
+
+        const interacting = shell && (
+          shell.matches(':hover') || shell.contains(document.activeElement)
+        );
+
+        if (interacting) {
+          cycleTime = 0;
+        } else if (!state.userTouched && !state.dragging && cycleTime > 6500) {
+          cycleTime = 0;
+          const order = ['cube', 'torus', 'knot', 'helix', 'sphere', 'mcp', 'rag', 'ai'];
+          const idx = (order.indexOf(state.form) + 1) % order.length;
+          setForm(order[idx]);
+        }
+
+        draw(dt, true);
+        if (now - lastHud > 120) {
+          updateHud();
+          lastHud = now;
+        }
+        raf = inView ? requestAnimationFrame(frame) : 0;
+      };
+
+      const start = () => {
+        if (raf) return;
+        lastNow = 0;
+        raf = requestAnimationFrame(frame);
+      };
+
+      canvas.addEventListener('pointerdown', e => {
+        if (still) return;
+        state.userTouched = true;
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.velX = 0;
+        state.velY = 0;
+        if (stage) stage.classList.add('is-dragging');
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        state.rotY += dx * 0.008;
+        state.rotX = Math.max(-1.25, Math.min(1.25, state.rotX + dy * 0.008));
+        state.velY = dx * 0.0007;
+        state.velX = dy * 0.0007;
+        updateHud();
+      });
+
+      const endDrag = () => {
+        state.dragging = false;
+        if (stage) stage.classList.remove('is-dragging');
+      };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('lostpointercapture', endDrag);
+
+      canvas.addEventListener('dblclick', () => {
+        state.userTouched = true;
+        state.rotX = 0.2;
+        state.rotY = 0.35;
+        state.velX = 0;
+        state.velY = 0;
+        updateHud();
+        if (still) draw(0, false);
+      });
+
+      canvas.addEventListener('keydown', e => {
+        const step = 0.12;
+        if (e.key === 'ArrowLeft') state.rotY -= step;
+        else if (e.key === 'ArrowRight') state.rotY += step;
+        else if (e.key === 'ArrowUp') state.rotX = Math.max(-1.25, state.rotX - step);
+        else if (e.key === 'ArrowDown') state.rotX = Math.min(1.25, state.rotX + step);
+        else if (e.key === 'Home' || e.key === 'Escape') {
+          state.rotX = 0.2;
+          state.rotY = 0.35;
+        } else return;
+
+        e.preventDefault();
+        state.userTouched = true;
+        state.velX = 0;
+        state.velY = 0;
+        updateHud();
+        if (still) draw(0, false);
+      });
+
+      formButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.userTouched = true;
+          setForm(btn.dataset.form, { snap: still });
+        });
+      });
+
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !inView) {
+            inView = true;
+            start();
+          } else if (!entry.isIntersecting) {
+            inView = false;
+          }
+        });
+      }, { rootMargin: '180px 0px' });
+      io.observe(canvas);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        } else if (inView && !still) {
+          start();
+        }
+      });
+
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+          resize();
+          draw(0, false);
+        }).observe(canvas);
+      } else {
+        window.addEventListener('resize', () => {
+          resize();
+          draw(0, false);
+        });
+      }
+
+      resize();
+      if (countEl) countEl.textContent = String(COUNT).padStart(4, '0');
+      setForm('cube', { snap: still });
+      updateHud();
+      if (!still) start();
+    }
+
+    initMorphLab(document.getElementById('morphCanvas'));
 
     // 3D depth-field background (3 spatial axes + time/scroll)
     const canvas = document.getElementById('particles');
