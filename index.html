@@ -35,7 +35,6 @@
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 84px;
-      overscroll-behavior-y: contain;
     }
 
     body {
@@ -726,37 +725,19 @@
       transition: width 0.1s linear;
     }
 
-    /* End-of-page detent hint */
-    .loop-gate-hint {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-top: 1.15rem;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--accent-2);
+    /* End-of-page loop veil */
+    .loop-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: #000000;
       opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
       pointer-events: none;
+      transition: opacity 0.2s ease;
     }
 
-    .loop-gate-hint.is-visible {
+    .loop-veil.is-active {
       opacity: 1;
-      transform: translateY(0);
-    }
-
-    .loop-gate-chevron {
-      display: inline-block;
-      animation: gateBob 1.6s ease-in-out infinite;
-    }
-
-    @keyframes gateBob {
-      0%, 100% { transform: translateY(-1px); opacity: 0.45; }
-      50% { transform: translateY(3px); opacity: 1; }
     }
 
     /* Page-load intro */
@@ -2473,6 +2454,7 @@
       <div class="loader-text">lavish.dev</div>
     </div>
   </div>
+  <div class="loop-veil" id="loopVeil" aria-hidden="true"></div>
   <noscript><style>.preloader { display: none !important; } .reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
 
   <header>
@@ -3162,10 +3144,6 @@
   <footer>
     <div class="container">
       Built by Lavish Salgiya · Indore, Madhya Pradesh · <a href="https://github.com/btwitzlavishorg" target="_blank" rel="noopener">github.com/btwitzlavishorg</a>
-      <div class="loop-gate-hint" id="loopGateHint" aria-hidden="true">
-        <span>Keep scrolling</span>
-        <span class="loop-gate-chevron">↓</span>
-      </div>
     </div>
   </footer>
 
@@ -3214,6 +3192,55 @@
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     updateProgress();
+
+    // Continuous page loop: reaching the footer wraps back to the top
+    const loopVeil = document.getElementById('loopVeil');
+    let loopLock = false;
+    let loopSuppressUntil = 0;
+    let lastLoopScroll = window.scrollY;
+
+    // Anchor navigation can legitimately land at the very bottom — don't wrap then.
+    document.addEventListener('click', e => {
+      const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+      if (link) loopSuppressUntil = performance.now() + 3000;
+    });
+    window.addEventListener('hashchange', () => {
+      loopSuppressUntil = performance.now() + 3000;
+    });
+
+    const jumpToTop = () => {
+      const root = document.documentElement;
+      const previousBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = previousBehavior;
+      lastLoopScroll = 0;
+    };
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const scrollingDown = y > lastLoopScroll;
+      lastLoopScroll = y;
+      if (loopLock || !scrollingDown || performance.now() < loopSuppressUntil) return;
+
+      const doc = document.documentElement;
+      if (y + doc.clientHeight < doc.scrollHeight - 2) return;
+
+      if (reduceMotion) {
+        jumpToTop();
+        return;
+      }
+
+      loopLock = true;
+      if (loopVeil) loopVeil.classList.add('is-active');
+      setTimeout(() => {
+        jumpToTop();
+        setTimeout(() => {
+          if (loopVeil) loopVeil.classList.remove('is-active');
+          loopLock = false;
+        }, 120);
+      }, 180);
+    }, { passive: true });
 
     // VEYL-style decode reveal for section tags
     const scrambleGlyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#<>';
@@ -4362,148 +4389,6 @@
         btn.appendChild(ripple);
         setTimeout(() => ripple.remove(), 650);
       });
-    });
-    // End-of-page detent: hold at the footer, then an extra deliberate scroll advances to the top
-    const gateHint = document.getElementById('loopGateHint');
-    const GATE_DISTANCE = 220;
-    const GATE_PAUSE = 520;
-    let gateAccum = 0;
-    let gateReadyAt = 0;
-    let gateArmed = false;
-    let gateHintOn = false;
-    let gateSuppressUntil = 0;
-    let gateTimer = 0;
-
-    const pageEnd = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const atPageEnd = () => window.scrollY >= pageEnd() - 2;
-
-    const setGateHint = (on) => {
-      if (!gateHint || gateHintOn === on) return;
-      gateHintOn = on;
-      gateHint.classList.toggle('is-visible', on);
-    };
-
-    const resetGate = () => {
-      gateAccum = 0;
-      gateReadyAt = 0;
-      gateArmed = false;
-      clearTimeout(gateTimer);
-      gateTimer = 0;
-      setGateHint(false);
-    };
-
-    const armGate = () => {
-      if (gateArmed) return;
-      if (performance.now() < gateSuppressUntil) return;
-      gateArmed = true;
-      gateAccum = 0;
-      gateReadyAt = 0;
-      setGateHint(true);
-    };
-
-    // Anchor navigation can legitimately land at the very bottom — don't arm the detent then.
-    document.addEventListener('click', (e) => {
-      const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
-      if (link) {
-        gateSuppressUntil = performance.now() + 2500;
-        resetGate();
-      }
-    });
-    window.addEventListener('hashchange', () => {
-      gateSuppressUntil = performance.now() + 2500;
-      resetGate();
-    });
-
-    const wrapToTop = () => {
-      resetGate();
-      const root = document.documentElement;
-      const previousBehavior = root.style.scrollBehavior;
-      root.style.scrollBehavior = 'auto';
-      // Snap the progress bar back with the page instead of sweeping backwards.
-      if (progressBar) progressBar.style.transition = 'none';
-      window.scrollTo(0, 0);
-      root.style.scrollBehavior = previousBehavior;
-      requestAnimationFrame(() => {
-        if (progressBar) progressBar.style.transition = '';
-      });
-    };
-
-    // Feed downward scroll input into the detent while the page is held at the end.
-    const scheduleWrapCheck = () => {
-      clearTimeout(gateTimer);
-      const wait = Math.max(0, gateReadyAt - performance.now());
-      gateTimer = setTimeout(() => {
-        gateTimer = 0;
-        if (gateArmed && atPageEnd() && gateAccum >= GATE_DISTANCE) wrapToTop();
-      }, wait + 20);
-    };
-
-    const feedGate = (delta) => {
-      if (!atPageEnd()) {
-        resetGate();
-        return;
-      }
-      if (performance.now() < gateSuppressUntil) return;
-      if (!gateArmed) armGate();
-      if (!gateReadyAt) gateReadyAt = performance.now() + GATE_PAUSE;
-      gateAccum += delta;
-      if (performance.now() >= gateReadyAt && gateAccum >= GATE_DISTANCE) {
-        wrapToTop();
-      } else {
-        scheduleWrapCheck();
-      }
-    };
-
-    window.addEventListener('scroll', () => {
-      if (atPageEnd()) {
-        if (!gateArmed) armGate();
-      } else if (gateArmed) {
-        resetGate();
-      }
-    }, { passive: true });
-
-    window.addEventListener('resize', () => {
-      if (!atPageEnd()) resetGate();
-    });
-
-    window.addEventListener('wheel', (e) => {
-      if (e.deltaY <= 0) {
-        resetGate();
-        return;
-      }
-      if (!atPageEnd()) return;
-      if (performance.now() < gateSuppressUntil) return;
-      // Hold the page at the end until the extra scroll crosses the threshold.
-      e.preventDefault();
-      feedGate(e.deltaY);
-    }, { passive: false });
-
-    let touchStartY = 0;
-    let touchStartAtEnd = false;
-    let touchStartTime = 0;
-
-    window.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) return;
-      touchStartY = e.touches[0].clientY;
-      touchStartAtEnd = atPageEnd();
-      touchStartTime = performance.now();
-    }, { passive: true });
-
-    window.addEventListener('touchend', (e) => {
-      if (!touchStartAtEnd || !e.changedTouches.length) return;
-      const dy = touchStartY - e.changedTouches[0].clientY;
-      if (dy < 40) return;
-      if (performance.now() - touchStartTime > 900) return;
-      feedGate(dy);
-    }, { passive: true });
-
-    window.addEventListener('keydown', (e) => {
-      const key = e.key;
-      const advances = key === 'ArrowDown' || key === 'PageDown' || key === ' ' || key === 'Spacebar' || key === 'End';
-      if (!advances || !atPageEnd()) return;
-      if (performance.now() < gateSuppressUntil) return;
-      e.preventDefault();
-      feedGate(GATE_DISTANCE);
     });
   </script>
 </body>
