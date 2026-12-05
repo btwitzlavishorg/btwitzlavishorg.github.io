@@ -35,6 +35,7 @@
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 84px;
+      overscroll-behavior-y: contain;
     }
 
     body {
@@ -725,57 +726,37 @@
       transition: width 0.1s linear;
     }
 
-    /* Echoed page for the seamless loop */
-    .loop-copy {
+    /* End-of-page detent hint */
+    .loop-gate-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.15rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
       pointer-events: none;
-      user-select: none;
     }
 
-    .loop-copy header {
-      position: relative;
-      top: auto;
-      z-index: 0;
+    .loop-gate-hint.is-visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
-    /* Mirror the ID-based section styling inside the echo */
-    .loop-copy [data-loop-id="skills"],
-    .loop-copy [data-loop-id="projects"],
-    .loop-copy [data-loop-id="experience"],
-    .loop-copy [data-loop-id="contact"] {
-      position: relative;
-      overflow-x: hidden;
-      overflow-x: clip;
+    .loop-gate-chevron {
+      display: inline-block;
+      animation: gateBob 1.6s ease-in-out infinite;
     }
 
-    .loop-copy [data-loop-id="skillsTesseract"] {
-      transform: translate3d(6%, -3%, 0);
-    }
-
-    .loop-copy [data-loop-id="projectsTesseract"] {
-      transform: translate3d(-7%, 4%, 0);
-    }
-
-    .loop-copy [data-loop-id="experienceTesseract"] {
-      transform: translate3d(-5%, 2%, 0) scale(1.08);
-    }
-
-    .loop-copy [data-loop-id="contactTesseract"] {
-      transform: translate3d(24%, -4%, 0);
-    }
-
-    .loop-copy [data-loop-id="skills"] .container,
-    .loop-copy [data-loop-id="projects"] .container,
-    .loop-copy [data-loop-id="experience"] .container,
-    .loop-copy [data-loop-id="contact"] .container {
-      position: relative;
-      z-index: 1;
-    }
-
-    @media (max-width: 860px) {
-      .loop-copy [data-loop-id="contactTesseract"] {
-        opacity: 0.2;
-        transform: translate3d(32%, -4%, 0) scale(0.9);
-      }
+    @keyframes gateBob {
+      0%, 100% { transform: translateY(-1px); opacity: 0.45; }
+      50% { transform: translateY(3px); opacity: 1; }
     }
 
     /* Page-load intro */
@@ -3181,6 +3162,10 @@
   <footer>
     <div class="container">
       Built by Lavish Salgiya · Indore, Madhya Pradesh · <a href="https://github.com/btwitzlavishorg" target="_blank" rel="noopener">github.com/btwitzlavishorg</a>
+      <div class="loop-gate-hint" id="loopGateHint" aria-hidden="true">
+        <span>Keep scrolling</span>
+        <span class="loop-gate-chevron">↓</span>
+      </div>
     </div>
   </footer>
 
@@ -3222,11 +3207,8 @@
     const progressBar = document.getElementById('scrollProgress');
     const updateProgress = () => {
       const doc = document.documentElement;
-      const loopCopy = document.querySelector('.loop-copy');
-      const max = loopCopy
-        ? Math.max(1, loopCopy.offsetTop - doc.clientHeight)
-        : doc.scrollHeight - doc.clientHeight;
-      const pct = Math.min(100, max > 0 ? (doc.scrollTop / max) * 100 : 0);
+      const max = doc.scrollHeight - doc.clientHeight;
+      const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
       if (progressBar) progressBar.style.width = pct + '%';
     };
     window.addEventListener('scroll', updateProgress, { passive: true });
@@ -4381,128 +4363,128 @@
         setTimeout(() => ripple.remove(), 650);
       });
     });
-    // Seamless page loop: the whole page echoes after the footer, so scrolling never dead-ends
-    const loopSourceMain = document.querySelector('main');
-    const loopSourceFooter = document.querySelector('footer');
-    const siteHeader = document.querySelector('header');
-    if (loopSourceMain && loopSourceFooter && siteHeader) {
-      const loopCopy = document.createElement('div');
-      loopCopy.className = 'loop-copy';
-      loopCopy.setAttribute('aria-hidden', 'true');
-      loopCopy.inert = true;
+    // End-of-page detent: hold at the footer, then an extra deliberate scroll advances to the top
+    const gateHint = document.getElementById('loopGateHint');
+    const GATE_DISTANCE = 220;
+    const GATE_PAUSE = 520;
+    let gateAccum = 0;
+    let gateReadyAt = 0;
+    let gateArmed = false;
+    let gateHintOn = false;
+    let gateSuppressUntil = 0;
 
-      const copyHeader = siteHeader.cloneNode(true);
-      const copyMain = loopSourceMain.cloneNode(true);
-      const copyFooter = loopSourceFooter.cloneNode(true);
-      loopCopy.appendChild(copyHeader);
-      loopCopy.appendChild(copyMain);
-      loopCopy.appendChild(copyFooter);
-      loopSourceFooter.after(loopCopy);
+    // Anchor navigation can legitimately land at the very bottom — don't arm the detent then.
+    document.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+      if (link) gateSuppressUntil = performance.now() + 2500;
+    });
+    window.addEventListener('hashchange', () => {
+      gateSuppressUntil = performance.now() + 2500;
+    });
 
-      // Keep ID-based styling without creating duplicate IDs.
-      loopCopy.querySelectorAll('[id]').forEach(el => {
-        el.setAttribute('data-loop-id', el.id);
-        el.removeAttribute('id');
+    const pageEnd = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const atPageEnd = () => window.scrollY >= pageEnd() - 2;
+
+    const setGateHint = (on) => {
+      if (!gateHint || gateHintOn === on) return;
+      gateHintOn = on;
+      gateHint.classList.toggle('is-visible', on);
+    };
+
+    const resetGate = () => {
+      gateAccum = 0;
+      gateReadyAt = 0;
+      gateArmed = false;
+      setGateHint(false);
+    };
+
+    const armGate = () => {
+      if (gateArmed) return;
+      if (performance.now() < gateSuppressUntil) return;
+      gateArmed = true;
+      gateAccum = 0;
+      gateReadyAt = performance.now() + GATE_PAUSE;
+      setGateHint(true);
+    };
+
+    const wrapToTop = () => {
+      resetGate();
+      const root = document.documentElement;
+      const previousBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      // Snap the progress bar back with the page instead of sweeping backwards.
+      if (progressBar) progressBar.style.transition = 'none';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = previousBehavior;
+      requestAnimationFrame(() => {
+        if (progressBar) progressBar.style.transition = '';
       });
+    };
 
-      // The echo should look like the fully revealed page.
-      loopCopy.querySelectorAll('.reveal').forEach(el => {
-        el.classList.add('visible');
-        el.style.transitionDelay = '0ms';
-        el.style.transition = 'none';
-      });
-      const copyHeroName = loopCopy.querySelector('.hero-name');
-      if (copyHeroName) copyHeroName.classList.add('ready');
-
-      const realCanvases = [...loopSourceMain.querySelectorAll('canvas')];
-      const copyCanvases = [...copyMain.querySelectorAll('canvas')];
-      const realMarquee = document.querySelector('.marquee-track');
-      const copyMarquee = loopCopy.querySelector('.marquee-track');
-      const realType = document.querySelector('#typewriter');
-      const copyType = loopCopy.querySelector('[data-loop-id="typewriter"]');
-      const realName = document.querySelector('#heroName');
-      const copyName = loopCopy.querySelector('[data-loop-id="heroName"]');
-      const realChars = [...document.querySelectorAll('#heroName .char')];
-      const copyChars = [...loopCopy.querySelectorAll('.hero-name .char')];
-      const realTerminal = document.querySelector('.hero .terminal');
-      const copyTerminal = loopCopy.querySelector('.hero .terminal');
-
-      let syncRaf = 0;
-
-      // Copy the live page state into the echo so the reset is invisible.
-      const syncCopy = () => {
-        for (let i = 0; i < realCanvases.length; i++) {
-          const src = realCanvases[i];
-          const dst = copyCanvases[i];
-          if (!src || !dst || !src.width || !src.height) continue;
-          if (dst.width !== src.width || dst.height !== src.height) {
-            dst.width = src.width;
-            dst.height = src.height;
-          }
-          const dstCtx = dst.getContext('2d');
-          dstCtx.clearRect(0, 0, dst.width, dst.height);
-          dstCtx.drawImage(src, 0, 0);
-        }
-        if (realMarquee && copyMarquee) {
-          const cs = getComputedStyle(realMarquee);
-          copyMarquee.style.animation = 'none';
-          copyMarquee.style.translate = cs.translate;
-          copyMarquee.style.transform = cs.transform;
-        }
-        if (realType && copyType) copyType.textContent = realType.textContent;
-        if (realName && copyName) {
-          copyName.style.transform = realName.style.transform;
-          const count = Math.min(realChars.length, copyChars.length);
-          for (let i = 0; i < count; i++) {
-            copyChars[i].style.transform = realChars[i].style.transform;
-          }
-        }
-        if (realTerminal && copyTerminal) {
-          copyTerminal.style.transform = realTerminal.style.transform;
-        }
-      };
-
-      const scheduleSync = () => {
-        if (syncRaf) return;
-        syncRaf = requestAnimationFrame(() => {
-          syncRaf = 0;
-          syncCopy();
-        });
-      };
-
-      const measureLoop = () => {
-        const loopHeight = loopCopy.offsetTop;
-        if (window.scrollY > loopHeight - window.innerHeight * 1.6) scheduleSync();
-      };
-
-      window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        const loopHeight = loopCopy.offsetTop;
-        if (y >= loopHeight) {
-          // The echo is pixel-matched, so shifting back by its height is invisible.
-          let target = y - loopHeight;
-          if (target >= loopHeight) target %= loopHeight;
-          const root = document.documentElement;
-          const previousBehavior = root.style.scrollBehavior;
-          root.style.scrollBehavior = 'auto';
-          // Snap the progress bar back with the page instead of sweeping backwards.
-          if (progressBar) progressBar.style.transition = 'none';
-          window.scrollTo(0, target);
-          root.style.scrollBehavior = previousBehavior;
-          requestAnimationFrame(() => {
-            if (progressBar) progressBar.style.transition = '';
-          });
-          return;
-        }
-        if (y > loopHeight - window.innerHeight * 1.6) scheduleSync();
-      }, { passive: true });
-
-      window.addEventListener('resize', measureLoop);
-      if ('ResizeObserver' in window) {
-        new ResizeObserver(measureLoop).observe(loopCopy);
+    // Feed downward scroll input into the detent while the page is held at the end.
+    const feedGate = (delta) => {
+      if (!atPageEnd()) {
+        resetGate();
+        return;
       }
-      measureLoop();
-    }
+      if (performance.now() < gateSuppressUntil) return;
+      if (!gateArmed) armGate();
+      if (performance.now() < gateReadyAt) return;
+      gateAccum += delta;
+      if (gateAccum >= GATE_DISTANCE) wrapToTop();
+    };
+
+    window.addEventListener('scroll', () => {
+      if (atPageEnd()) {
+        if (!gateArmed) armGate();
+      } else if (gateArmed) {
+        resetGate();
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      if (!atPageEnd()) resetGate();
+    });
+
+    window.addEventListener('wheel', (e) => {
+      if (e.deltaY <= 0) {
+        resetGate();
+        return;
+      }
+      if (!atPageEnd()) return;
+      if (performance.now() < gateSuppressUntil) return;
+      // Hold the page at the end until the extra scroll crosses the threshold.
+      e.preventDefault();
+      feedGate(e.deltaY);
+    }, { passive: false });
+
+    let touchStartY = 0;
+    let touchStartAtEnd = false;
+    let touchStartTime = 0;
+
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartY = e.touches[0].clientY;
+      touchStartAtEnd = atPageEnd();
+      touchStartTime = performance.now();
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (!touchStartAtEnd || !e.changedTouches.length) return;
+      const dy = touchStartY - e.changedTouches[0].clientY;
+      if (dy < 40) return;
+      if (performance.now() - touchStartTime > 900) return;
+      feedGate(dy);
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      const key = e.key;
+      const advances = key === 'ArrowDown' || key === 'PageDown' || key === ' ' || key === 'Spacebar' || key === 'End';
+      if (!advances || !atPageEnd()) return;
+      if (performance.now() < gateSuppressUntil) return;
+      e.preventDefault();
+      feedGate(140);
+    });
   </script>
 </body>
 </html>
