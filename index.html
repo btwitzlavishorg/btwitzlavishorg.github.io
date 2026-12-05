@@ -4372,15 +4372,7 @@
     let gateArmed = false;
     let gateHintOn = false;
     let gateSuppressUntil = 0;
-
-    // Anchor navigation can legitimately land at the very bottom — don't arm the detent then.
-    document.addEventListener('click', (e) => {
-      const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
-      if (link) gateSuppressUntil = performance.now() + 2500;
-    });
-    window.addEventListener('hashchange', () => {
-      gateSuppressUntil = performance.now() + 2500;
-    });
+    let gateTimer = 0;
 
     const pageEnd = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const atPageEnd = () => window.scrollY >= pageEnd() - 2;
@@ -4395,6 +4387,8 @@
       gateAccum = 0;
       gateReadyAt = 0;
       gateArmed = false;
+      clearTimeout(gateTimer);
+      gateTimer = 0;
       setGateHint(false);
     };
 
@@ -4403,9 +4397,22 @@
       if (performance.now() < gateSuppressUntil) return;
       gateArmed = true;
       gateAccum = 0;
-      gateReadyAt = performance.now() + GATE_PAUSE;
+      gateReadyAt = 0;
       setGateHint(true);
     };
+
+    // Anchor navigation can legitimately land at the very bottom — don't arm the detent then.
+    document.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+      if (link) {
+        gateSuppressUntil = performance.now() + 2500;
+        resetGate();
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      gateSuppressUntil = performance.now() + 2500;
+      resetGate();
+    });
 
     const wrapToTop = () => {
       resetGate();
@@ -4422,6 +4429,15 @@
     };
 
     // Feed downward scroll input into the detent while the page is held at the end.
+    const scheduleWrapCheck = () => {
+      clearTimeout(gateTimer);
+      const wait = Math.max(0, gateReadyAt - performance.now());
+      gateTimer = setTimeout(() => {
+        gateTimer = 0;
+        if (gateArmed && atPageEnd() && gateAccum >= GATE_DISTANCE) wrapToTop();
+      }, wait + 20);
+    };
+
     const feedGate = (delta) => {
       if (!atPageEnd()) {
         resetGate();
@@ -4429,9 +4445,13 @@
       }
       if (performance.now() < gateSuppressUntil) return;
       if (!gateArmed) armGate();
-      if (performance.now() < gateReadyAt) return;
+      if (!gateReadyAt) gateReadyAt = performance.now() + GATE_PAUSE;
       gateAccum += delta;
-      if (gateAccum >= GATE_DISTANCE) wrapToTop();
+      if (performance.now() >= gateReadyAt && gateAccum >= GATE_DISTANCE) {
+        wrapToTop();
+      } else {
+        scheduleWrapCheck();
+      }
     };
 
     window.addEventListener('scroll', () => {
@@ -4483,7 +4503,7 @@
       if (!advances || !atPageEnd()) return;
       if (performance.now() < gateSuppressUntil) return;
       e.preventDefault();
-      feedGate(140);
+      feedGate(GATE_DISTANCE);
     });
   </script>
 </body>
